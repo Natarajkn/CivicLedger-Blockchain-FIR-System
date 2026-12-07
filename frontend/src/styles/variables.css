@@ -1,0 +1,53 @@
+:root {
+  /* CivicLedger Portal Palette (matched to reference design) */
+  --color-navy-950: #11213c;
+  --color-navy-900: #172b4d;
+  --color-navy-800: #1e3863;
+  --color-navy-700: #28477d;
+  --color-accent-gold: #e2a93b;
+  --color-accent-gold-soft: #fef6e4;
+
+  --color-primary: #1d63dc;
+  --color-primary-hover: #1752ba;
+  --color-primary-soft: #eaf1ff;
+
+  --color-bg-page: #edf2f8;
+  --color-bg-surface: #ffffff;
+  --color-bg-subtle: #f6f9fd;
+
+  --color-border: #e1e8f2;
+  --color-border-strong: #c6d3e6;
+
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-inverse: #f8fafc;
+
+  /* Semantic Status Colors */
+  --color-success: #16a34a;
+  --color-success-bg: #dcfce7;
+  --color-warning: #d97706;
+  --color-warning-bg: #fef3c7;
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-info: #0284c7;
+  --color-info-bg: #e0f2fe;
+  --color-purple: #7c3aed;
+  --color-purple-bg: #ede9fe;
+
+  /* Typography & Radii */
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", "Fira Code", Consolas, monospace;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+
+  /* Elevation */
+  --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 14px 32px rgba(15, 23, 42, 0.14);
+
+  --sidebar-width: 248px;
+  --topbar-height: 64px;
+}

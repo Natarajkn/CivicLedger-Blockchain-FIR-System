@@ -1,0 +1,16 @@
+{
+  "name": "fir-management-blockchain",
+  "version": "1.0.0",
+  "description": "Smart contracts, deployment scripts, and tests for the Blockchain-Based FIR Management and Tracking System",
+  "private": true,
+  "scripts": {
+    "compile": "hardhat compile",
+    "test": "hardhat test",
+    "node": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost"
+  },
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^4.0.0",
+    "hardhat": "^2.28.0"
+  }
+}

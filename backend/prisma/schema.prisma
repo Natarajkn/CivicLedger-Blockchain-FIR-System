@@ -1,0 +1,180 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  POLICE_OFFICER
+  CITIZEN
+}
+
+/// Mirrors the FIRManagement.sol FIRStatus enum order and lifecycle states.
+enum FIRStatus {
+  REGISTERED
+  UNDER_REVIEW
+  INVESTIGATION_IN_PROGRESS
+  EVIDENCE_COLLECTED
+  CHARGESHEET_FILED
+  CLOSED
+}
+
+enum ChainSyncStatus {
+  PENDING
+  CONFIRMED
+  FAILED
+}
+
+enum ComplaintStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  CONVERTED_TO_FIR
+  REJECTED
+}
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  phone        String?
+  role         UserRole @default(CITIZEN)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  officerProfile OfficerProfile?
+  createdFirs    FIR[]           @relation("CreatedByUser")
+  complaints     Complaint[]     @relation("CitizenComplaints")
+
+  @@index([role])
+}
+
+model OfficerProfile {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  badgeNumber       String   @unique
+  rank              String
+  stationName       String
+  stationCode       String
+  walletAddress     String   @unique
+  isChainAuthorized Boolean  @default(false)
+  authorizedTxHash  String?
+  revokedTxHash     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user                 User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  registeredFirs       FIR[]                 @relation("RegisteredByOfficer")
+  investigationRecords InvestigationRecord[]
+
+  @@index([stationCode])
+  @@index([walletAddress])
+}
+
+/// Stores sensitive complainant information and full FIR details strictly off-chain.
+/// Only `firId` and canonical SHA-256 `bytes32` hashes are anchored to FIRManagement.sol.
+model FIR {
+  id                   String          @id @default(uuid())
+  firId                String          @unique
+
+  // Sensitive complainant data (strictly off-chain)
+  complainantName      String
+  complainantPhone     String
+  complainantEmail     String?
+  complainantAddress   String
+  complainantIdNumber  String?
+
+  // Off-chain incident & case details
+  incidentTitle        String
+  incidentDescription  String
+  incidentCategory     String
+  incidentLocation     String
+  incidentDate         DateTime
+  stationCode          String
+  accusedDetails       String?
+  witnessDetails       String?
+
+  // On-chain verification & lifecycle tracking
+  status               FIRStatus       @default(REGISTERED)
+  currentDataHash      String
+  registerTxHash       String?
+  closeTxHash          String?
+  chainSyncStatus      ChainSyncStatus @default(PENDING)
+  isClosed             Boolean         @default(false)
+  registeredAt         DateTime        @default(now())
+  closedAt             DateTime?
+  updatedAt            DateTime        @updatedAt
+
+  // Relations
+  complaintId          String?               @unique
+  createdByUserId      String?
+  registeringOfficerId String
+
+  complaint            Complaint?            @relation(fields: [complaintId], references: [id], onDelete: SetNull)
+  createdByUser        User?                 @relation("CreatedByUser", fields: [createdByUserId], references: [id], onDelete: SetNull)
+  registeringOfficer   OfficerProfile        @relation("RegisteredByOfficer", fields: [registeringOfficerId], references: [id], onDelete: Restrict)
+  investigationRecords InvestigationRecord[]
+
+  @@index([status])
+  @@index([stationCode])
+  @@index([registeringOfficerId])
+  @@index([createdByUserId])
+}
+
+model InvestigationRecord {
+  id                String     @id @default(uuid())
+  firRecordId       String
+  officerId         String
+  previousStatus    FIRStatus?
+  newStatus         FIRStatus
+  notes             String
+  evidenceSummary   String?
+  evidenceRefs      Json?
+  canonicalDataHash String
+  txHash            String?
+  blockNumber       Int?
+  createdAt         DateTime   @default(now())
+
+  fir     FIR            @relation(fields: [firRecordId], references: [id], onDelete: Cascade)
+  officer OfficerProfile @relation(fields: [officerId], references: [id], onDelete: Restrict)
+
+  @@index([firRecordId])
+  @@index([officerId])
+  @@index([newStatus])
+}
+
+/// Stores citizen complaints off-chain prior to police review and conversion into an FIR.
+model Complaint {
+  id                  String          @id @default(uuid())
+  complaintNumber     String          @unique
+  citizenUserId       String
+  complainantName     String
+  complainantPhone    String
+  complainantEmail    String?
+  complainantAddress  String
+  complainantIdNumber String?
+  incidentTitle       String
+  incidentDescription String
+  incidentCategory    String
+  incidentLocation    String
+  incidentDate        DateTime
+  stationCode         String
+  accusedDetails      String?
+  witnessDetails      String?
+  status              ComplaintStatus @default(SUBMITTED)
+  rejectionReason     String?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+
+  citizenUser User @relation("CitizenComplaints", fields: [citizenUserId], references: [id], onDelete: Cascade)
+  fir         FIR?
+
+  @@index([citizenUserId])
+  @@index([status])
+  @@index([stationCode])
+}

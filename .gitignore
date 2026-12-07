@@ -1,0 +1,39 @@
+node_modules/
+.env
+.env.*
+!.env.example
+dist/
+build/
+coverage/
+.next/
+.cache/
+*.log
+.DS_Store
+Thumbs.db
+
+# Hardhat generated files
+blockchain/artifacts/
+blockchain/cache/
+
+# Database and local files
+*.db
+*.sqlite
+*.sqlite3
+
+# Security files
+*.pem
+*.key
+*.keystore
+.env
+.env.*
+!.env.example
+
+# Dependencies and generated files
+node_modules/
+dist/
+build/
+coverage/
+artifacts/
+cache/
+
+*.task6-backup
